@@ -602,6 +602,10 @@ body.hp-editing #content :is(p,li,td,th,h2,h3,h4,dd,dt,.intro,.alert,.mx-note,.m
 .mtx-det>summary::before{content:'▸';display:inline-block;width:14px;color:var(--mut)}
 .mtx-det[open]>summary::before{content:'▾'}
 .mtx-detb{padding:0 12px 10px}
+.mtx-det.mtx-bly[open]{background:var(--bg2);border-left:4px solid #7c5cbf}
+.mtx-bly .mtx-detb{padding:0 12px 12px}
+.bly-ini{font-size:12.5px;color:var(--mut);line-height:1.45}
+.mtx-bly #bly_res .alert{margin-top:10px}
 .mtx-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--c2);color:#fff;font-size:12px;font-weight:700;margin-right:8px;flex:0 0 auto}
 .mtx-pt .mtx-num{background:var(--c1)}
 .mtx-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-weight:600;color:var(--txt)}
@@ -3048,7 +3052,7 @@ VIEWS.bleyer=function(){
   h+='<div class="pdf-item" onclick="openPDFurl(\'guias/SEFH_MTX_2025.pdf\',\'Guía SEFH 2025 · MTX y rescate con leucovorin\')"><span class="name">📄 Guía SEFH 2025 · MTX y leucovorin</span></div>';
   h+='<div class="pdf-item" onclick="openPDFurl(\'guias/Bleyer.pdf\',\'Nomograma de Bleyer\')"><span class="name">📄 Nomograma de Bleyer</span></div>';
   // Bleyer, aparte y plegado, por si alguien prefiere usarlo
-  h+='<details class="mtx-det" id="mtx_bly_det" style="margin-top:14px"><summary>Nomograma de Bleyer (alternativa clásica · infusiones de 3-4 h)</summary><div class="mtx-detb">'+_blyHtml(inS)+'</div></details>';
+  h+='<details class="mtx-det mtx-bly" id="mtx_bly_det" style="margin-top:14px"><summary>Nomograma de Bleyer · alternativa (3-4 h)</summary><div class="mtx-detb">'+_blyHtml(inS)+'</div></details>';
   // Siempre a mano
   h+=_mtxDet('Antes y durante el MTX: hidratación, pH urinario e interacciones',_mtxSoporteHtml());
   h+=_mtxDet('Advertencias del leucovorin',_mtxAdvHtml());
@@ -3442,33 +3446,13 @@ const BLY_T={
 function blyCol(lv){ if(lv<0.01) return -1; let c=0; BLY_COLS.forEach(function(x,i){ if(lv>=x.lo) c=i; }); return c; }
 window._bly={h:null,res:null};
 function _blyHtml(inS){
-  var b='<div class="alert y" style="font-size:12.5px;margin-bottom:8px">Alternativa clásica, independiente del rescate de la guía SEFH. <strong>Solo para infusiones de 3-4 h</strong> (no vale para las de 24 h). Dosis inicial: Lederfolín <strong>35 mg/m²</strong> a las <strong>20 h</strong><span id="bly_ini"></span>; después, según cada nivel.</div>';
-  b+='<div class="mtx-sub">🧪 Interpretación del nivel de MTX</div><div class="lbl" style="margin:0 0 6px">Hora de extracción desde el inicio de la infusión</div><div id="bly_hrs" style="display:flex;flex-wrap:wrap;gap:6px">';
+  // Resumido: la tabla completa está en el PDF de «Documentos» y el soporte, en «Antes y durante el MTX».
+  var b='<div class="bly-ini">Solo infusiones de 3-4 h. <strong>35 mg/m²</strong> a las 20 h<span id="bly_ini"></span>; después, según el nivel. La tabla completa está en «Documentos».</div>';
+  b+='<div class="lbl" style="margin:10px 0 6px">Hora de extracción (desde el inicio)</div><div id="bly_hrs" style="display:flex;flex-wrap:wrap;gap:6px">';
   BLY_H.forEach(function(x){ b+='<button type="button" class="btn btn-out btn-sm" data-h="'+x+'" data-hd="'+x+'" onclick="blySetH('+x+')" style="min-width:58px">'+x+' h</button>'; });
   b+='</div>';
-  b+='<div class="fld" style="margin-top:12px"><label class="lbl">Nivel de MTX (µM)</label><input id="bly_lv" type="number" step="any" inputmode="decimal" placeholder="p. ej. 0,8" oninput="blyCalc()" style="'+inS+'"></div>';
-  b+='<div id="bly_res" style="margin-top:6px"></div>';
-  b+='<div class="btns" style="margin-top:8px"><button class="btn btn-out btn-sm" onclick="blyReset()">Limpiar</button><button class="btn btn-out btn-sm" onclick="copyBleyer()">Copiar</button></div>';
-  var nt='<div style="font-size:11.5px;color:var(--mut);margin:2px 0 6px">Cada celda indica la dosis en mg/m² y el intervalo en horas; en rojo, las de cada 3 h. En un valor límite (p. ej. 1 µM) se aplica la columna superior.</div>';
-  nt+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table id="bly_tbl" style="border-collapse:collapse;font-size:11.5px;min-width:620px;width:100%">';
-  nt+='<tr><th style="padding:6px;border:1px solid var(--bd);background:var(--bg2);text-align:left">Horas / MTX (µM)</th>'+BLY_COLS.map(function(c,i){return '<th data-c="'+i+'" style="padding:6px 4px;border:1px solid var(--bd);background:var(--bg2);white-space:nowrap">'+c.t+'</th>';}).join('')+'</tr>';
-  BLY_H.forEach(function(x){
-    nt+='<tr><th data-h="'+x+'" onclick="blySetH('+x+')" style="cursor:pointer;padding:6px;border:1px solid var(--bd);background:var(--bg2);text-align:left;white-space:nowrap">'+x+' h</th>';
-    BLY_T[x].forEach(function(cell,i){ var q3=cell[1]===3; nt+='<td data-h="'+x+'" data-c="'+i+'" style="padding:6px 4px;border:1px solid var(--bd);text-align:center;white-space:nowrap;'+(q3?'color:#a3121f;font-weight:600':'')+'">'+cell[0].toLocaleString('es-ES')+'<span style="opacity:.7">/'+cell[1]+'h</span></td>'; });
-    nt+='</tr>';
-  });
-  nt+='</table></div>';
-  b+=_mtxDet('Nomograma completo',nt);
-  b+=_mtxDet('Pauta de administración y niveles',_mtxUl([
-    '<strong>Hiperhidratación</strong> IV 3 L/m² y <strong>alcalinización</strong> con bicarbonato 1 M 250 ml/12 h desde al menos 12 h antes.',
-    '<strong>No iniciar</strong> si la creatinina ha aumentado o la diuresis es &lt; 125 ml/m²/h. Valorar sondaje y furosemida, acetazolamida o manitol 20 %.',
-    'Mantener el <strong>pH urinario &gt; 7,5</strong> antes, durante y después de la infusión, las primeras 24 h.',
-    'MTX <strong>3-8 g/m²</strong> en SF hasta 500 ml, <strong>en 4 h</strong>. Si el esquema lleva vincristina, se administra 1 h antes.',
-    'Determinar niveles a las <strong>20, 48 y 72 h</strong> como mínimo. Mantener la hiperhidratación y la alcalinización hasta que el MTX sea &lt; 0,5 µM. En rango tóxico, niveles <strong>cada 12 h</strong>.',
-    'Suspender el Lederfolín cuando el MTX sea &lt; 0,01 µM. Si se precisan &lt; 25 mg/m²/6 h y el paciente no vomita, puede pasarse a la <strong>vía oral</strong>.',
-    'Ritmo máximo IV del Lederfolín: <strong>160 mg/min</strong>, porque lleva calcio.'])
-    +'<div style="font-size:12.5px;margin-top:4px">Farmacocinética individual: <a href="https://mtxpk.org" target="_blank" rel="noopener noreferrer" style="color:var(--c2)">MTXPK.org ↗</a></div>');
-  b+='<div style="font-size:12.5px;margin-top:6px"><a onclick="openPDFurl(\'guias/Bleyer.pdf\',\'Nomograma de Bleyer\',1)" style="color:var(--c2);cursor:pointer;text-decoration:underline">Comprobar en el original (tabla de Bleyer, 1 página)</a></div>';
+  b+='<div class="fld" style="margin-top:10px"><label class="lbl">Nivel de MTX (µM)</label><input id="bly_lv" type="number" step="any" inputmode="decimal" placeholder="p. ej. 0,8" oninput="blyCalc()" style="'+inS+'"></div>';
+  b+='<div id="bly_res"></div>';
   return b;
 }
 function blySetH(x){ window._bly.h=x; blyCalc(); }
@@ -3479,16 +3463,9 @@ function blyCalc(){
   var t0b=_mtxT0(); document.querySelectorAll('#bly_hrs button').forEach(function(b){ var sm=b.querySelector('small.mtx-hd'); if(!sm){ sm=document.createElement('small'); sm.className='mtx-hd'; b.appendChild(sm); } sm.textContent=t0b?_mtxAt(t0b,+b.getAttribute('data-h')):''; sm.style.display=t0b?'':'none'; var on=+b.getAttribute('data-h')===H; b.style.background=on?'var(--c1)':''; b.style.color=on?'#fff':''; b.style.borderColor=on?'var(--c1)':''; });
   var ini=$('bly_ini'); if(ini) ini.innerHTML=sc?(' = <strong>'+_blyF(35*sc,2)+' mg</strong>'):'';
   var col=(lv!=null&&lv>=0)?blyCol(lv):null;
-  // Resaltado de la tabla
-  document.querySelectorAll('#bly_tbl [data-h],#bly_tbl [data-c]').forEach(function(c){
-    var ch=c.getAttribute('data-h'), cc=c.getAttribute('data-c'); var isTd=c.tagName==='TD';
-    var rowOn=ch!=null&&+ch===H, colOn=cc!=null&&col!=null&&col>=0&&+cc===col;
-    if(isTd){ var hit=rowOn&&colOn; c.style.background=hit?'var(--c1)':(rowOn||colOn)?'rgba(79,98,133,.13)':''; c.style.color=hit?'#fff':(BLY_T[+ch][+cc][1]===3?'#a3121f':''); c.style.outline=hit?'2px solid var(--c1)':''; }
-    else { c.style.background=(rowOn||colOn)?'rgba(79,98,133,.22)':'var(--bg2)'; }
-  });
   var box=$('bly_res'); if(!box) return;
   window._bly.res=null;
-  if(H==null||lv==null){ box.innerHTML='<div class="alert b" style="font-size:12.5px">'+(H==null?'Elige las <strong>horas</strong> desde el inicio de la infusión':'Escribe el <strong>nivel de MTX</strong>')+' para ver la dosis.</div>'; return; }
+  if(H==null||lv==null){ box.innerHTML=''; return; }
   if(lv<0){ box.innerHTML='<div class="alert y" style="font-size:12.5px">Nivel no válido.</div>'; return; }
   if(col<0){
     window._bly.res={H:H,lv:lv,stop:true};
@@ -3504,13 +3481,12 @@ function blyCalc(){
   if(mg!=null) r+='<div style="font-size:16px;font-weight:600;margin-top:2px">= '+_blyF(mg,2)+' mg cada '+q+' h <span style="font-weight:400;font-size:12px">(SC '+_blyF(sc,3)+' m²)</span></div>';
   else r+='<div style="font-size:12px;margin-top:3px">Indica la superficie corporal (o el peso y la talla) para ver la dosis en mg.</div>';
   var notas=[];
-  if(dm2<25&&q===6) notas.push('Dosis &lt; 25 mg/m²/6 h: si el paciente no vomita, puede completarse el rescate <strong>por vía oral</strong>.');
-  // Folinato cálcico: lleva calcio → ritmo IV máximo 160 mg/min (ficha técnica).
-  if(mg!=null) notas.push(mg>160?('<strong>Pasar en al menos '+Math.ceil(mg/160)+' minutos.</strong> El Lederfolín lleva calcio y su ritmo máximo IV es 160 mg/min.'):'Esta dosis puede pasarse en 1 minuto (el ritmo máximo IV es 160 mg/min, porque lleva calcio).');
-  else notas.push('El ritmo máximo IV es <strong>160 mg/min</strong>, porque lleva calcio. Indica la SC y te digo cuántos minutos debe durar.');
-  notas.push(lv>=0.5?'MTX ≥ 0,5 µM: <strong>mantener</strong> la hiperhidratación y la alcalinización.':'MTX &lt; 0,5 µM: según el protocolo, ya no es necesario mantener la hiperhidratación y la alcalinización.');
-  if(q===3) notas.push('Si está en rango tóxico, determinar niveles <strong>cada 12 h</strong> y reajustar el rescate según su resultado.');
-  r+='<ul style="margin:8px 0 0;padding-left:18px;font-size:12.5px">'+notas.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+  if(dm2<25&&q===6) notas.push('Si no vomita, puede completarse por <strong>vía oral</strong>.');
+  if(mg!=null&&mg>160) notas.push('<strong>Pasar en al menos '+Math.ceil(mg/160)+' min</strong> (máximo 160 mg/min, lleva calcio).');
+  if(lv>=0.5) notas.push('MTX ≥ 0,5 µM: mantener la hiperhidratación y la alcalinización.');
+  if(q===3) notas.push('Rango tóxico: niveles cada 12 h.');
+  if(notas.length) r+='<ul style="margin:6px 0 0;padding-left:18px;font-size:12.5px">'+notas.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>';
+  r+='<div class="btns" style="margin-top:6px"><button class="btn btn-out btn-sm" onclick="copyBleyer()">Copiar</button></div></div>';
   box.innerHTML=r;
 }
 function blyReset(){ var e=$('bly_lv'); if(e) e.value=''; window._bly.h=null; blyCalc(); }
@@ -10641,7 +10617,7 @@ const DEFAULT_UPDATE_URL=(location.protocol.indexOf('http')===0)
 // HP_BUILD alimenta tanto la comprobación de actualización (más abajo) como el texto
 // que se muestra. No editar a mano: usa ./bump.sh, que sube este número y lo sincroniza
 // con la versión del CACHE en sw.js (así nunca se descuadran).
-const HP_BUILD = 479;
+const HP_BUILD = 480;
 const APP_BUILD = '2026.12.03 (build ' + HP_BUILD + ')';
 
 // Escape de emergencia si el service worker se queda "pegado" en una versión vieja:
