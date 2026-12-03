@@ -1,12 +1,12 @@
 {
-  "fecha": "2026-11-16T17:01:57.528Z",
-  "build": 456,
+  "fecha": "2026-11-23T19:14:56.089Z",
+  "build": 477,
   "ok": true,
   "corregidos": [],
   "pendientes": [],
   "comprobaciones": [
     "Código revisado: 12 bloques (todos correctos)",
-    "Versión coherente: build 456 = caché v456.",
+    "Versión coherente: build 477 = caché v477.",
     "Reglas de seguridad: correctas (75 bloques).",
     "Sincronización en vivo: las 21 colecciones editables están todas conectadas.",
     "Prueba en navegador: la app abre sin errores y sus 135 apartados se abren bien."
