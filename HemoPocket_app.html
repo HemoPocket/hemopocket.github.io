@@ -2939,7 +2939,7 @@ VIEWS.rasburicasa=()=>`<div class="card">
 
 // === RESCATE CON LEUCOVORIN TRAS MTX A DOSIS ALTAS · GUÍA SEFH 2025 ===
 // Fuente única: «Guía de monitorización de metotrexato y rescate con leucovorin» (Aumente MD, Aldaz A; SEFH 2025).
-// Solo los algoritmos SIN asesoramiento farmacocinético: II (MTX 1-8 g/m² en 24 h) y III (MTX 3-3,5 g/m² en 3-4 h).
+// Solo los algoritmos SIN asesoramiento farmacocinético: II (MTX 1-5 g/m² en 24 h) y III (MTX 3-3,5 g/m² en 3-4 h).
 // Se excluye el osteosarcoma (algoritmo IV). Todas las horas se cuentan desde el INICIO de la infusión de MTX.
 // LV = leucovorin = folinato cálcico racémico (Lederfolín). Con levofolinato, la mitad de la dosis.
 function _blyF(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d}); }
@@ -2960,26 +2960,26 @@ function _sefhBand(t,lv){ for(var i=0;i<t.length;i++){ if(lv<=t[i][0]) return t[
 function _sefhD(b){ return b?{m2:b[1],q:b[2],via:b[3]||'IV'}:null; }
 // Algoritmo II · criterio de alerta a las 12 h según la dosis de MTX (g/m²): normal si es MENOR que este valor.
 // 0,5 g/m² (apartado 6.2.1): > 20 µM a las 12 h indica retraso en la eliminación.
-const SEFH_A12={'8':150,'5':100,'3':75,'1.5':50,'1':30,'0.5':20};
+const SEFH_A12={'5':100,'3':75,'1.5':50,'1':30,'0.5':20};
 // Tipos de régimen de la tabla 1 de la guía (sin osteosarcoma). al = valores de la tabla 4 que alertan de
 // eliminación lenta (horas desde el inicio); solo el de las 42 h (24 h) y el de las 24 h (3-4 h) obligan a subir el rescate.
 const SEFH_P={
-  lal24:{t:'LAL · MTX 1-8 g/m² en 24 h',dz:'LAL',alg:'II',inf:24,ini:42,stop:0.2,doses:['8','5','3','1.5','1','0.5'],al:{23:100,36:3,42:1,60:0.2}},
+  lal24:{t:'LAL · MTX 1-5 g/m² en 24 h',dz:'LAL',alg:'II',inf:24,ini:42,stop:0.2,doses:['5','3','1.5','1','0.5'],al:{23:100,36:3,42:1,60:0.2}},
   lnh24:{t:'LNH · MTX 0,5-1,5 g/m² en 24 h',dz:'LNH',alg:'II',inf:24,ini:42,stop:0.2,doses:['1.5','1','0.5'],al:{23:50,36:2,42:1,60:0.2}},
   lal36:{t:'LAL en recaída · MTX 1 g/m² en 36 h',dz:'LAL en recaída',alg:'36',inf:36,ini:48,stop:0.25,doses:['1']},
   lpsnc4:{t:'LPSNC · MTX 3-3,5 g/m² en 3-4 h',dz:'LPSNC',alg:'III',inf:4,ini:24,stop:0.2,doses:['3.5','3'],al:{4:500,24:5,42:1,66:0.2}},
-  g24:{t:'Infusión de 24 h · algoritmo II',dz:'otro esquema',alg:'II',inf:24,ini:42,stop:0.2,doses:['8','5','3','1.5','1','0.5'],al:{23:100,36:3,42:1,60:0.2},gen:1},
-  g4:{t:'Infusión de 3-4 h · algoritmo III',dz:'otro esquema',alg:'III',inf:4,ini:24,stop:0.2,doses:['8','5','3.5','3'],al:{4:500,24:5,42:1,66:0.2},gen:1},
-  lnh4:{t:'LNH · MTX 3-8 g/m² en 3-4 h',dz:'LNH',alg:'III',inf:4,ini:24,stop:0.2,doses:['8','5','3.5','3'],al:{4:500,24:5,42:1,66:0.2}}
+  g24:{t:'Infusión de 24 h · algoritmo II',dz:'otro esquema',alg:'II',inf:24,ini:42,stop:0.2,doses:['5','3','1.5','1','0.5'],al:{23:100,36:3,42:1,60:0.2},gen:1},
+  g4:{t:'Infusión de 3-4 h · algoritmo III',dz:'otro esquema',alg:'III',inf:4,ini:24,stop:0.2,doses:['3.5','3'],al:{4:500,24:5,42:1,66:0.2},gen:1},
+  lnh4:{t:'LNH · MTX 3,5 g/m² en 3-4 h',dz:'LNH',alg:'III',inf:4,ini:24,stop:0.2,doses:['3.5','3'],al:{4:500,24:5,42:1,66:0.2}}
 };
 // Punto de entrada: el esquema del paciente decide el régimen de la guía (y con él, el algoritmo).
 const MTX_ESQ={
   matrix:{t:'MATRIX · linfoma primario del SNC',n:'MATRIX',p:'lpsnc4',d:'3.5',dur:3.25,sub:'MTX 3,5 g/m² (0,5 g/m² en 15 min + 3 g/m² en 3 h)'},
   rchop:{t:'MTX-R-CHOP',n:'MTX-R-CHOP',p:'lnh4',d:'3.5',dur:4,sub:'MTX 3,5 g/m² en 4 h'},
   hcvad:{t:'R-Hiper-CVAD (parte B)',n:'R-Hiper-CVAD <small>parte B</small>',p:'lnh24',d:'1',sub:'MTX 1 g/m² en 24 h'},
-  bkm:{t:'BURKIMAB-14 · Burkitt',n:'BURKIMAB-14',p:'lnh24',ds:['1.5','0.5'],sub:'MTX 1,5 g/m² (o 0,5 g/m²) en 24 h'},
-  l25:{t:'LAL-2025',n:'LAL-2025',p:'lal24',ds:['5','3','1.5','1'],sub:'MTX 1-5 g/m² en 24 h'},
-  lph:{t:'LAL Ph-2022',n:'LAL Ph-2022',p:'lal24',ds:['1','0.5'],sub:'MTX 0,5-1 g/m² en 24 h'},
+  bkm:{t:'BURKIMAB-14 · Burkitt',n:'BURKIMAB-14',p:'lnh24',ds:['1.5','0.5'],dl:{'1.5':'estándar','0.5':'plan reducido'},sub:'MTX 1,5 g/m² (o 0,5 g/m²) en 24 h'},
+  l25:{t:'LAL-2025',n:'LAL-2025',p:'lal24',ds:['3','5','1.5'],dl:{'3':'LLA-B','5':'LLA-T','1.5':'> 50 años'},sub:'MTX 3 g/m² (LLA-B) · 5 g/m² (LLA-T) · 1,5 g/m² si > 50 años, en 24 h'},
+  lph:{t:'LAL Ph-2022',n:'LAL Ph-2022',p:'lal24',ds:['1','0.5'],dl:{'1':'≤ 60 años','0.5':'> 60 años · plan reducido'},sub:'MTX 1 g/m² (0,5 g/m² si > 60 años) en 24 h'},
   p13:{t:'SEHOP 2013 · pediatría',n:'SEHOP 2013',p:'lal24',d:'5',sub:'MTX 5 g/m² en 24 h'},
   p15:{t:'Recaída 2015 · pediatría',n:'Recaída 2015',p:'lal36',d:'1',sub:'MTX 1 g/m² en 36 h'},
   otro:{t:'Otro esquema',n:'Otro esquema',p:null}
@@ -3005,7 +3005,7 @@ function _sefhCur(){
   var ds=E.d?[E.d]:(E.ds||P.doses), d=null;
   if(P.alg==='III') d=E.d||'3.5';
   else if(E.d) d=E.d;
-  else { d=($('mtx_dose')||{}).value||''; if(ds.indexOf(d)<0) d=null; }
+  else { d=($('mtx_dose')||{}).value||''; if(ds.indexOf(d)<0) d=E.p?ds[0]:null; }
   var dur=P.inf; if(P.alg==='III'){ dur=E.dur||parseFloat(($('mtx_dur')||{}).value||'4')||4; }
   return {k:window._mtxCur,E:E,P:P,pk:pk,alg:P.alg,d:d,dn:d?parseFloat(d):null,dk:P.alg==='III'?!!E.d:!!d,ds:ds,dur:dur,lo:P.alg==='II'&&d==='0.5'};
 }
@@ -3041,7 +3041,7 @@ VIEWS.bleyer=function(){
   z='<input id="mtx_t0" type="hidden"><div class="mtx-dt2">';
   z+='<label class="mtx-f"><span>Día</span><select id="mtx_dsel" onchange="mtxDT()"></select></label>';
   z+='<label class="mtx-f"><span>Hora</span><span class="mtx-hm"><select id="mtx_hsel" onchange="mtxDT()" aria-label="Hora">'+hs+'</select><b>:</b><select id="mtx_msel" onchange="mtxDT()" aria-label="Minutos">'+ms+'</select></span></label>';
-  z+='<label class="mtx-f" id="mtx_dosew" style="display:none"><span>Dosis de MTX (opcional)</span><select id="mtx_dose" onchange="mtxRegimen()"></select></label>';
+  z+='<label class="mtx-f" id="mtx_dosew" style="display:none"><span id="mtx_dosel">Dosis de MTX</span><select id="mtx_dose" onchange="mtxRegimen()"></select></label>';
   z+='<label class="mtx-f" id="mtx_durw" style="display:none"><span>Duración de la infusión</span><select id="mtx_dur" onchange="mtxRegimen()"><option value="3">3 h</option><option value="3.25">3 h 15 min</option><option value="4" selected>4 h</option></select></label>';
   z+='</div>';
   z+='<div class="mtx-tip" id="mtx_tip"></div>';
@@ -3134,8 +3134,13 @@ function mtxSel(k,init){
   var pk=E?_mtxPk(E):null, rw=$('mtx_regw'); if(rw) rw.style.display=E&&!E.p?'':'none';
   // Dosis: desplegable si el esquema admite varias; si la fija, se oculta.
   var dw=$('mtx_dosew'), dsel=$('mtx_dose');
-  // Solo en infusiones de 24 h y si el esquema no la fija; por defecto «Sin indicar».
-  if(E&&dsel){ var P=SEFH_P[pk], ds=E.d?[E.d]:(E.ds||P.doses), show=P.alg==='II'&&!E.d&&ds.length>1; dsel.innerHTML='<option value="">Sin indicar</option>'+ds.map(function(d){ return '<option value="'+d+'">'+_mtxN(d)+' g/m²'+(d==='0.5'?' · plan reducido':'')+'</option>'; }).join(''); dsel.value=''; if(dw) dw.style.display=show?'':'none'; }
+  // 24/36 h: con protocolo, sale preseleccionada la dosis que pauta (y no se puede cambiar si es única);
+  // en «Otro esquema» es opcional («Sin indicar»). En 3-4 h no se pregunta: no cambia el rescate.
+  if(E&&dsel){ var P=SEFH_P[pk], ds=E.d?[E.d]:(E.ds||P.doses), prot=!!E.p;
+    dsel.innerHTML=(prot?'':'<option value="">Sin indicar</option>')+ds.map(function(d){ var l=(E.dl&&E.dl[d])||(d==='0.5'?'plan reducido':''); return '<option value="'+d+'">'+_mtxN(d)+' g/m²'+(l?' · '+l:'')+'</option>'; }).join('');
+    dsel.value=prot?ds[0]:''; dsel.disabled=prot&&ds.length<2;
+    var dl=$('mtx_dosel'); if(dl) dl.textContent=prot?'Dosis de MTX':'Dosis de MTX (opcional)';
+    if(dw) dw.style.display=P.alg!=='III'?'':'none'; }
   else if(dw) dw.style.display='none';
   var uw=$('mtx_durw'); if(uw) uw.style.display=E&&SEFH_P[pk].alg==='III'&&!E.dur?'':'none';
   var or=$('mtx_ori');
@@ -3354,7 +3359,7 @@ function _sefhT60(o,lv,hh){
 // Tablas completas del algoritmo (plegadas).
 function _sefhTblsHtml(R){
   if(R.alg==='II') return _mtxDet('Tablas del algoritmo II',
-    '<div class="mtx-sub" style="margin-top:4px">Criterio de alerta a las 12 h</div>'+_mtxTbl([['8 g/m²','&lt; 150 µM'],['5 g/m²','&lt; 100 µM'],['3 g/m²','&lt; 75 µM'],['1,5 g/m²','&lt; 50 µM'],['1 g/m²','&lt; 30 µM'],['0,5 g/m²','≤ 20 µM']],['Dosis de MTX en 24 h','Normal si'])+'<div style="font-size:11.5px;color:var(--mut)">Si la dosis no coincide, usa la inmediatamente inferior (criterio más prudente).</div>'
+    '<div class="mtx-sub" style="margin-top:4px">Criterio de alerta a las 12 h</div>'+_mtxTbl([['5 g/m²','&lt; 100 µM'],['3 g/m²','&lt; 75 µM'],['1,5 g/m²','&lt; 50 µM'],['1 g/m²','&lt; 30 µM'],['0,5 g/m²','≤ 20 µM']],['Dosis de MTX en 24 h','Normal si'])+'<div style="font-size:11.5px;color:var(--mut)">Si la dosis no coincide, usa la inmediatamente inferior (criterio más prudente).</div>'
     +'<div class="mtx-sub">Tabla I · LV a las 42 h</div>'+_mtxTbl(_sefhRows(SEFH_T.t42,'≤ 1 µM (rescate estándar)',['&gt; 100 µM','Glucarpidasa imprescindible']),['MTX a las 42 h','Dosis de LV'])
     +'<div class="mtx-sub">Tabla II · LV a partir de las 60 h</div>'+_mtxTbl([['0,1-0,2 µM','5-10 mg/m² cada 12 h IV/VO (desde las 84 h)']].concat(_sefhRows(SEFH_T.t60,'0,2-0,5 µM',['&gt; 10 µM','Individualizado (tabla de las 42 h)'])),['MTX ≥ 60 h','Dosis de LV'])
     +'<div style="font-size:11.5px;color:var(--mut)">Con LV ≥ 100 mg/m², alargar la infusión 1 h (1 g de LV contiene 4 mEq de calcio). Según la ficha técnica se podría usar glucarpidasa si el MTX es &gt; 10 µM a las 42 h.</div>');
@@ -3373,7 +3378,7 @@ function mtxRender(){
   $('mtx_tit').innerHTML=R.alg==='II'?'Algoritmo II · infusión de 24 h':R.alg==='III'?'Algoritmo III · infusión de 3-4 h':'LAL en recaída · infusión de 36 h';
   $('mtx_sub').innerHTML='MTX '+(R.dk?_mtxN(R.d)+' g/m² ':'')+'en '+(R.alg==='III'?(R.dur===3.25?'3 h 15 min':_mtxN(R.dur)+' h'):P.inf+' h')+' · '+P.dz+' · sin asesoramiento farmacocinético';
   var warn='';
-  if(R.pk==='g4') warn='<div class="alert y" style="font-size:12.5px;margin-top:6px">El algoritmo III está descrito para 3-3,5 g/m². Con dosis mayores (hasta 8 g/m²) los niveles serán más altos: interpretar con cautela y, si es posible, con asesoramiento farmacocinético.</div>';
+  if(R.pk==='g4') warn='<div class="alert y" style="font-size:12.5px;margin-top:6px">El algoritmo III está descrito para 3-3,5 g/m². Con dosis mayores los niveles serán más altos: interpretar con cautela y, si es posible, con asesoramiento farmacocinético.</div>';
   $('mtx_std').innerHTML='<div class="alert b" style="font-size:13px"><strong>Rescate estándar (tabla 1):</strong> LV <strong>15 mg/m²</strong>'+_mtxMg(15)+' cada 6 h IV desde las <strong>'+P.ini+' h</strong> hasta MTX &lt; '+_mtxN(P.stop)+' µM. Antes de suspender, comprobar que en las 12 h siguientes a la última dosis el MTX es &lt; 0,05 µM.</div>'+warn;
   var pl=_sefhPlan(R); $('mtx_plan').innerHTML=_mtxPlanTbl(pl.rows,t0)+'<div style="font-size:12.5px;margin:2px 0 4px">'+pl.fin+'</div>';
   $('mtx_alr').innerHTML=_sefhAlarm(R);
@@ -3438,7 +3443,7 @@ function _mtxGluHtml(){
    +_mtxUl(['<strong>Dosis</strong>: 50 UI/kg (dosis menores parecen eficaces; en obesidad, no más de 2 viales). Reduce el MTX extracelular &gt; 95 % en 15 min, pero el intracelular sale después (rebote).','<strong>Cuándo</strong>: idealmente 2 h después de subir el LV al máximo; a las 44 h en infusiones de 24 h y a las 26 h en las de 4 h; no más tarde de las 44-48 h.','<strong>LV</strong>: seguir dándolo siempre; dejar 2-4 h entre el LV y la glucarpidasa (también lo destruye). Durante las 48 h siguientes no se conoce la dosis adecuada: la guía propone ajustarla con el inmunoensayo aunque sobrestime el MTX, mejor que mantener la dosis previa.','La insuficiencia renal por sí sola, sin niveles críticos, no justifica la glucarpidasa. Una segunda dosis no ha demostrado beneficio.','Medidas para eliminar el MTX: hidratación hasta 4,5 L/m²/día con pH ≥ 7; carbón activo 50 g y luego 25 g cada 4-6 h (niños 1 g/kg, máx. 50 g) con un catártico; hemodiálisis o técnicas continuas solo valorando beneficio-riesgo.']);
 }
 function _mtxRefHtml(){
-  return '<div class="ref" style="margin-top:0">Aumente Rubio MD, Aldaz Pastor A. Guía de monitorización de metotrexato y rescate con leucovorin. Sociedad Española de Farmacia Hospitalaria (SEFH); 2025. ISBN 978-84-09-73561-7 (PDF en «Documentos»). Algoritmo II (MTX 1-8 g/m² en 24 h, sin asesoramiento farmacocinético) y algoritmo III (MTX 3-3,5 g/m² en 3-4 h); tablas 1 y 4.<br>'
+  return '<div class="ref" style="margin-top:0">Aumente Rubio MD, Aldaz Pastor A. Guía de monitorización de metotrexato y rescate con leucovorin. Sociedad Española de Farmacia Hospitalaria (SEFH); 2025. ISBN 978-84-09-73561-7 (PDF en «Documentos»). Algoritmo II (MTX en 24 h, sin asesoramiento farmacocinético) y algoritmo III (MTX 3-3,5 g/m² en 3-4 h); tablas 1 y 4.<br>'
    +'Reiter A, et al. Blood. 2000;95:416-421 · Pauley JL, et al. Cancer Chemother Pharmacol. 2013;72:369-378 (citados en el algoritmo II).<br>'
    +'Bleyer WA. Methotrexate: clinical pharmacology, current status and therapeutic guidelines. Cancer Treat Rev. 1977;4(2):87-101 (nomograma, en el desplegable aparte).<br>'
    +'Ramsey LB, et al. Consensus guideline for use of glucarpidase in patients with high-dose methotrexate induced acute kidney injury and delayed methotrexate clearance. Oncologist. 2018;23(1):52-61. <a href="https://doi.org/10.1634/theoncologist.2017-0243" target="_blank" rel="noopener noreferrer">doi:10.1634/theoncologist.2017-0243</a></div>';
@@ -10633,7 +10638,7 @@ const DEFAULT_UPDATE_URL=(location.protocol.indexOf('http')===0)
 // HP_BUILD alimenta tanto la comprobación de actualización (más abajo) como el texto
 // que se muestra. No editar a mano: usa ./bump.sh, que sube este número y lo sincroniza
 // con la versión del CACHE en sw.js (así nunca se descuadran).
-const HP_BUILD = 482;
+const HP_BUILD = 483;
 const APP_BUILD = '2026.12.17 (build ' + HP_BUILD + ')';
 
 // Escape de emergencia si el service worker se queda "pegado" en una versión vieja:
