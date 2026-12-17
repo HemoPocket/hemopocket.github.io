@@ -10640,7 +10640,7 @@ const DEFAULT_UPDATE_URL=(location.protocol.indexOf('http')===0)
 // HP_BUILD alimenta tanto la comprobación de actualización (más abajo) como el texto
 // que se muestra. No editar a mano: usa ./bump.sh, que sube este número y lo sincroniza
 // con la versión del CACHE en sw.js (así nunca se descuadran).
-const HP_BUILD = 485;
+const HP_BUILD = 486;
 const APP_BUILD = '2026.12.17 (build ' + HP_BUILD + ')';
 
 // Escape de emergencia si el service worker se queda "pegado" en una versión vieja:
@@ -17240,6 +17240,8 @@ function setLCmode(m){LC_MODE=m;
   $('lc_out').value='';
   ph.value='';
   try{ var _el=$('lc_edit_lab'), _er=$('lc_edit_rx'); if(_el)_el.style.display=(m==='rx')?'none':''; if(_er)_er.style.display=(m==='rx')?'':'none'; }catch(e){}
+  // El formato de salida (separador y fecha entre paréntesis) es de analíticas: en recetas no hace nada, así que se oculta.
+  try{ var _ff=$('lc_fmt'); if(_ff)_ff.style.display=(m==='rx')?'none':''; }catch(e){}
   try{ var _pb=$('lc_profbar'); if(_pb)_pb.style.display=(m==='rx')?'none':'flex'; var _pn=_pb&&_pb.nextElementSibling; if(_pn)_pn.style.display=(m==='rx')?'none':''; }catch(e){}
 }
 
@@ -17282,7 +17284,7 @@ return `<div class="card">
 <div class="btns"><button class="btn btn-g" onclick="copyLabConv()">📋 Copiar resultado</button></div>
 ${(hpCanEditRed()&&hpEditing())?'<div class="btns" style="margin-top:6px"><button id="lc_edit_lab" class="btn btn-out btn-sm" onclick="lcEditOpen()">✏️ Editar diccionario y plantilla</button><button id="lc_edit_rx" class="btn btn-out btn-sm" style="display:none" onclick="rxEditOpen()">✏️ Editar diccionario de recetas</button></div>':''}
 
-<div class="coll" style="margin-top:10px">
+<div class="coll" id="lc_fmt" style="margin-top:10px">
 <div class="coll-h" onclick="this.parentElement.classList.toggle('open')"><span>⚙️ Formato de salida (tu preferencia)</span><span class="ar">▶</span></div>
 <div class="coll-c"><div style="padding:8px 0">
 <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><span style="min-width:80px;font-size:13px">Separador</span><select onchange="window.hpLcFmtSet('sep',this.value);if($('lc_in').value.trim())runAssistant()">${['coma|Coma ( , )','medio|Punto medio ( · )','puntocoma|Punto y coma ( ; )','linea|Una línea por parámetro'].map(o=>{const p=o.split('|');return '<option value="'+p[0]+'"'+(_lcfmt.sep===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')}</select></div>
